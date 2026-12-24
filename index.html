@@ -1856,7 +1856,7 @@ const copilot = (() => {
   };
   const line = (i) => SCRIPT[slides[i].id] || SCRIPT['s-qa'];
   let X = HOME.x, Y = HOME.y; const put = (x, y) => { X = x; Y = y; el.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
-  function place(x, y) { put(clamp(x, 20, 1450), clamp(y, 84, 850)); }
+  function place(x, y) { put(clamp(x, 20, 1450), clamp(y, 14, 850)); }
   function type(text) {
     clearInterval(typeT);
     if (isNoAnim()) { msgEl.textContent = text; return; }
@@ -1984,7 +1984,7 @@ const person = (c, x, y, s, col) => { c.fillStyle = col; c.beginPath(); c.arc(x,
   const bks = BOOKS.map((b, i) => {
     const el = h(`<button type="button" class="bk ${i === 3 ? 'o26' : ''}" style="--c:${b.c}" aria-label="${b.t}, ${b.y}"><span class="sp"><span>${b.t}</span><em>${b.y}</em></span><span class="cv"><canvas></canvas><b>${b.t}</b></span></button>`);
     shelf.appendChild(el); const g = new DotGlyph($('canvas', el), { n: 19, off: 1 }); g.set(b.g, -9e4); g.cv.onfit = () => g.draw(1600, 1e9);
-    on(el, 'click', () => { open(i); copilot.react(['Гра як навчальний тренажер. Ось звідки в нього любов до експериментів.', 'Спершу дані, потім висновки. Цей підхід він приніс і в ШІ.', 'Тут ми з вами ще сидимо за одним столом і балакаємо в чаті.', 'А тут я вже працюю сам, поки ви п’єте каву. Про це й доповідь.'][i], { m: i === 3 ? 'good' : '', x: 150, y: 640 }); });
+    on(el, 'click', () => { open(i); copilot.react(['Гра як навчальний тренажер. Ось звідки в нього любов до експериментів.', 'Спершу дані, потім висновки. Цей підхід він приніс і в ШІ.', 'Тут ми з вами ще сидимо за одним столом і балакаємо в чаті.', 'А тут я вже працюю сам, поки ви п’єте каву. Про це й доповідь.'][i], { m: i === 3 ? 'good' : '', x: 150, y: 702 }); });
     return el;
   });
   function open(i) { bks.forEach((x, j) => x.classList.toggle('open', j === i)); const b = BOOKS[i]; box.innerHTML = `<div><span class="dotf">${b.y}</span><b>${b.t}</b><p>${b.d}</p></div>`; }
@@ -2390,7 +2390,7 @@ const strip = (c, x, y, cols, rows, p, r, col) => { c.fillStyle = col; c.beginPa
   const V = ['Шаблонна вода', 'Доведеться переписувати', 'Доведеться переписувати', 'Уже можна правити', 'Майже готово', 'Можна нести на пару'];
   const list = $('#bf-l'), doc = $('#bf-doc'), verdict = $('#bf-v'), have = new Set(); const mcv = new Cv($('#bf-dots')); const lv = P.map(() => 0); let TT = [];
   const btns = P.map((p) => { const b = h(`<button type="button" aria-pressed="false">${ICON.check}<b>${p.t}</b><span>${p.p}</span></button>`); list.appendChild(b); on(b, 'click', () => { TT.forEach(clearTimeout); if (have.has(p.k)) have.delete(p.k); else have.add(p.k); sync(); if (have.size === 5) copilot.react('Оце бриф! Тепер я знаю, що робити і коли зупинитися.', { m: 'good', x: 90, y: 700 }); else if (have.size === 0) copilot.react('Без брифу я напишу «у сучасному світі». Ви цього точно хочете?', { m: 'alert', x: 90, y: 700 }); }); return b; });
-  function sync() { P.forEach((p, i) => { const v = have.has(p.k); btns[i].classList.toggle('on', v); btns[i].setAttribute('aria-pressed', v); $$(`[data-z="${p.k}"]`, doc).forEach((z) => z.classList.toggle('is', v)); }); verdict.textContent = V[have.size]; verdict.classList.toggle('ok', have.size === 5); $('#bf-all').textContent = have.size === 5 ? 'Очистити' : 'Заповнити все'; }
+  function sync() { P.forEach((p, i) => { const v = have.has(p.k); btns[i].classList.toggle('on', v); btns[i].setAttribute('aria-pressed', v); $$(`[data-z="${p.k}"]`, doc).forEach((z) => z.classList.toggle('is', v)); }); verdict.textContent = V[have.size]; verdict.classList.toggle('ok', have.size === 5); $('#bf-all').textContent = have.size === 5 ? 'Очистити' : 'Заповнити все'; ticker.wake(mcv.el.closest('.pn')); }
   function fill(instant) { TT.forEach(clearTimeout); TT = []; if (instant || isNoAnim()) { P.forEach((p) => have.add(p.k)); sync(); return; } P.forEach((p, i) => TT.push(setTimeout(() => { have.add(p.k); sync(); }, 350 + i * 850))); }
   function clear() { TT.forEach(clearTimeout); have.clear(); sync(); }
   on($('#bf-all'), 'click', () => (have.size === 5 ? clear() : fill()));
@@ -2420,7 +2420,7 @@ const strip = (c, x, y, cols, rows, p, r, col) => { c.fillStyle = col; c.beginPa
   const stop = () => { run.forEach((r) => (r.stop ? r.stop() : clearTimeout(r))); run = []; };
   S.forEach((s) => on(s, 'input', () => { stop(); calc(); }));
   const WAY = { p: [0, 14, 0, 'Кажіть, чого хочете і навіщо. Мій шанс росте одразу.'], f: [0, 7, -10, 'Точне зауваження економить цілу спробу.'], c: [0, 0, -30, 'Готові критерії й тести, і перевірка вже не забирає пів дня.'] };
-  function way(k, talk) { const w = WAY[k]; set([+S[0].value, Math.min(95, +S[1].value + w[1]), Math.max(5, +S[2].value + w[2])]); const b = $(`#dg-b [data-k="${k}"]`); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 900); if (talk) copilot.react(w[3], { m: 'good', x: 790, y: 330 }); }
+  function way(k, talk) { const w = WAY[k]; set([+S[0].value, Math.min(95, +S[1].value + w[1]), Math.max(5, +S[2].value + w[2])]); const b = $(`#dg-b [data-k="${k}"]`); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 900); if (talk) copilot.react(w[3], { m: 'good', x: 752, y: 372 }); }
   $$('#dg-b button').forEach((b) => on(b, 'click', () => { stop(); way(b.dataset.k, true); }));
   const LB = [() => 'Самому', () => `ШІ впорався: ${Math.round(P * 100)}%`, () => `ШІ схибив: ${100 - Math.round(P * 100)}%`, () => 'У середньому з ШІ'];
   ticker.add(slide, (now, dt) => {
@@ -2551,7 +2551,7 @@ const strip = (c, x, y, cols, rows, p, r, col) => { c.fillStyle = col; c.beginPa
     ['Попроси пояснити своїми словами', 'А тепер поясни, чому ККД ніколи не дорівнює 100%.', 'Усе зрозуміло? Чудово, до побачення.', 'Наприкінці попроси пояснити розв’язок своїми словами.'],
   ];
   const on_ = IT.map(() => false), box = $('#tb-l'), pv = $('#tb-p'); let TT = [];
-  const bt = IT.map(([t], i) => { const b = h(`<button type="button" aria-pressed="false">${ICON.check}<b>${t}</b></button>`); box.appendChild(b); on(b, 'click', () => { TT.forEach(clearTimeout); on_[i] = !on_[i]; draw(i); const n = on_.filter(Boolean).length; if (n === 5) copilot.react('Тепер я справді вчу. Повільніше, зате студент думає сам.', { m: 'good', x: 480, y: 600 }); else if (!on_[1]) copilot.react('Без цієї умови я просто все розв’яжу. Мені не важко, студенту не корисно.', { m: 'alert', x: 480, y: 600 }); }); return b; });
+  const bt = IT.map(([t], i) => { const b = h(`<button type="button" aria-pressed="false">${ICON.check}<b>${t}</b></button>`); box.appendChild(b); on(b, 'click', () => { TT.forEach(clearTimeout); on_[i] = !on_[i]; draw(i); const n = on_.filter(Boolean).length; if (n === 5) copilot.react('Тепер я справді вчу. Повільніше, зате студент думає сам.', { m: 'good', x: 480, y: 556 }); else if (!on_[1]) copilot.react('Без цієї умови я просто все розв’яжу. Мені не важко, студенту не корисно.', { m: 'alert', x: 480, y: 556 }); }); return b; });
   function draw(ch = -1) { bt.forEach((b, i) => { b.classList.toggle('on', on_[i]); b.setAttribute('aria-pressed', on_[i]); }); pv.innerHTML = IT.map(([, good, bad], i) => { const t = on_[i] ? good : bad; return t ? `<span class="${on_[i] ? 'g' : 'x'}${i === ch ? ' new' : ''}">${t}</span>` : ''; }).join(''); }
   const text = () => `Ти репетитор із дисципліни [назва] для студентів [курс]. Мета: щоб студент навчився сам, а не отримав відповідь.\n${IT.filter((_, i) => on_[i]).map((q, i) => `${i + 1}. ${q[3]}`).join('\n')}\nЯкщо не знаєш відповіді, так і скажи.`;
   on($('#tb-copy'), 'click', () => copyText(text(), $('#tb-copy'), 'Скопіювати бриф'));
@@ -2666,7 +2666,7 @@ const qnorm = (p) => { const a = [-39.69683028665376, 220.9460984245205, -275.92
   /* --- Калькулятор --- */
   const S = [1, 2, 3].map((i) => $(`#ca-${i}`)), V = [1, 2, 3].map((i) => $(`#ca-v${i}`)), cc = new Cv($('#ca-cv')); let days = 0, Dv = 0, hrs = 0;
   function calc() { const [hh, p, n] = S.map((s) => +s.value); V[0].textContent = `${hh} год`; V[1].textContent = `${p}%`; V[2].textContent = n; const tot = hh * p / 100 * n * 44; days = tot / 8; const r = tot >= 1000 ? Math.round(tot / 50) * 50 : Math.round(tot / 10) * 10; hrs = r; $('#ca-sum').textContent = `≈${fmtInt(r)}`; const dd = Math.round(days); $('#ca-t').innerHTML = `${plural(r, 'година', 'години', 'годин')} на рік, або <b>${fmtInt(dd)} ${plural(dd, 'робочий день', 'робочі дні', 'робочих днів')}</b>`; }
-  S.forEach((s) => { on(s, 'input', () => { calc(); hall.calc = hrs; emit(document, 'hall'); }); on(s, 'change', () => copilot.react(`${fmtInt(days)} ${plural(days, 'робочий день', 'робочі дні', 'робочих днів')}. Стільки коштує «почекаємо».`, { m: 'alert', x: 700, y: 640 })); }); calc();
+  S.forEach((s) => { on(s, 'input', () => { calc(); hall.calc = hrs; emit(document, 'hall'); }); on(s, 'change', () => copilot.react(`${fmtInt(days)} ${plural(days, 'робочий день', 'робочі дні', 'робочих днів')}. Стільки коштує «почекаємо».`, { m: 'alert', x: 868, y: 250 })); }); calc();
   ticker.add(slide, (now, dt) => { Dv = approach(Dv, days, dt, 160); const c = cc.clear(), W = cc.w, H = cc.h; let u = 1; while (days / u > 330) u *= u === 1 ? 5 : 2; const n = Dv / u, ar = W * (H - 26); const p = clamp(Math.sqrt(ar / Math.max(40, days / u)) * .93, 7, 22), cl = Math.floor(W / p); c.fillStyle = C.ai; c.beginPath(); for (let i = 0; i < n; i += 1) { const r = p * .36 * Math.min(1, n - i), x = (i % cl + .5) * p, y = (Math.floor(i / cl) + .5) * p; if (y + r > H - 24) break; c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); } c.fill(); c.fillStyle = C.muted; c.font = `500 17px ${FONT}`; c.textAlign = 'left'; c.fillText(u === 1 ? 'крапка = робочий день' : `крапка = ${u} ${plural(u, 'робочий день', 'робочі дні', 'робочих днів')}`, 0, H - 5); }, { cv: cc });
 
 
@@ -2851,7 +2851,7 @@ const qnorm = (p) => { const a = [-39.69683028665376, 220.9460984245205, -275.92
   ];
   const WHO = ['викладачі', 'науковці', 'завідувачі кафедр', 'аспіранти', 'співробітники університету'], RUL = ['Можливості ШІ мають рвану межу: перевіряйте результат і пробуйте на власних задачах', 'Ставте агентові завдання як бриф із критеріями приймання', 'У навчанні вмикайте режим репетитора і не віддавайте формування навички', 'Кличте ШІ до ідей, виходу зі ступору, коду з перевіркою та своїх слабких місць', 'Люди випереджають установи: фіксуйте реальні кейси й лишайте перевірку за людиною'], NEVER = ['замінювати перевірку людиною у висновках', 'давати студентові готову відповідь замість навчання'];
   const box = $('#pl'), js = $('#js'), nEl = $('#pl-n'), done = P.map(() => false), lv = P.map(() => 0), dc = new Cv($('#pl-dots'));
-  const btns = P.map((p, i) => { const b = h(`<button type="button" role="checkbox" aria-checked="false"><i>${i + 1}</i><span><b>${p.t}</b><span>${p.d}</span></span></button>`); box.appendChild(b); on(b, 'click', () => { done[i] = !done[i]; draw(i); const n = done.filter(Boolean).length; if (n === 5) copilot.react('П’ять із п’яти. Тепер головне не відкласти до понеділка.', { m: 'good', x: 1290, y: 800 }); else if (done[i]) copilot.react(p.s, { m: 'good', x: 1290, y: 800 }); }); return b; });
+  const btns = P.map((p, i) => { const b = h(`<button type="button" role="checkbox" aria-checked="false"><i>${i + 1}</i><span><b>${p.t}</b><span>${p.d}</span></span></button>`); box.appendChild(b); on(b, 'click', () => { done[i] = !done[i]; draw(i); const n = done.filter(Boolean).length; if (n === 5) copilot.react('П’ять із п’яти. Тепер головне не відкласти до понеділка.', { m: 'good', ...(step >= 2 ? { x: 1262, y: 14 } : { x: 1290, y: 800 }) }); else if (done[i]) copilot.react(p.s, { m: 'good', ...(step >= 2 ? { x: 1262, y: 14 } : { x: 1290, y: 800 }) }); }); return b; });
   const K = (k) => `<span class="k">"${k}"</span>: `, S = (s) => `<span class="s">"${s}"</span>`;
   const raw = () => JSON.stringify({ title: '5 нових правил співіснування з ШІ', source: 'Ethan Mollick, Co-Existence: The Next Phase of AI (2026)', organizer: 'Центр компетентностей з використання ШІ, ТУ «Метінвест Політехніка»', speaker: 'Сергій Мірошниченко', audience: WHO, rules: RUL.map((t, i) => ({ id: i + 1, name: P[i].r, takeaway: t })), plan: P.map((p, i) => ({ step: i + 1, rule: p.r, do: p.t, how: p.d, done: done[i] })), never: NEVER, ceiling: 'Стеля ефективності ШІ — це навички людини, яка з ним працює' }, null, 2);
   function draw(ch = -1) {
